@@ -214,7 +214,7 @@ export function CamvexSite({
       <header>
         <nav className="nav">
           <a href="#inicio" className="brand" aria-label="CAMVEX Medical Solutions">
-            <img src="/assets/camvex-logo-transparent.png" alt="CAMVEX Medical Solutions" className="brand-logo" />
+            <img src="/assets/camvex-logo-white.png" alt="CAMVEX Medical Solutions" className="brand-logo" />
           </a>
           <div className="navlinks">
             <a href="#nosotros">{t("nav_about")}</a>
@@ -263,6 +263,7 @@ export function CamvexSite({
 
       {/* ================= HERO ================= */}
       <section className="hero" id="inicio">
+        <div className="hero-grid" aria-hidden="true" />
         <div className="wrap">
           <div className="hero-copy">
             <div className="hero-eyebrow">
@@ -290,31 +291,46 @@ export function CamvexSite({
             </div>
             <div className="hero-pillars">
               <div>
-                <span className="pillar-dot" style={{ background: "#0EA37D" }} /> {t("pillar_tech")}
+                <span className="pillar-dot" style={{ background: "#3FE0B0", color: "#3FE0B0" }} /> {t("pillar_tech")}
               </div>
               <div>
-                <span className="pillar-dot" style={{ background: "var(--navy)" }} /> {t("pillar_innovation")}
+                <span className="pillar-dot" style={{ background: "#35C1E8", color: "#35C1E8" }} /> {t("pillar_innovation")}
               </div>
               <div>
-                <span className="pillar-dot" style={{ background: "#D8A83B" }} /> {t("pillar_trust")}
+                <span className="pillar-dot" style={{ background: "#F2C14E", color: "#F2C14E" }} /> {t("pillar_trust")}
               </div>
               <div>
-                <span className="pillar-dot" style={{ background: "var(--red)" }} /> {t("pillar_results")}
+                <span className="pillar-dot" style={{ background: "#E5333E", color: "#E5333E" }} /> {t("pillar_results")}
               </div>
             </div>
           </div>
           <div className="hero-art">
             <div className="art-glow" />
+            <span className="corner tl" aria-hidden="true" />
+            <span className="corner tr" aria-hidden="true" />
+            <span className="corner bl" aria-hidden="true" />
+            <span className="corner br" aria-hidden="true" />
             <div className="frame">
               <img src="/assets/hero-doctor.png" alt="Profesional médico representando soluciones CAMVEX" />
             </div>
             <div className="float-card float-1">
+              <span className="readout-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2 12h4l3-8 4 16 3-8h6" />
+                </svg>
+              </span>
               <div>
                 <b>+{equipment.length}</b>
                 {t("hero_float1")}
               </div>
             </div>
             <div className="float-card float-2">
+              <span className="readout-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+              </span>
               <div>
                 <b>{t("hero_float2_a")}</b>
                 {t("hero_float2_b")}
@@ -322,17 +338,20 @@ export function CamvexSite({
             </div>
           </div>
         </div>
-        <div className="pulse-rule" aria-hidden="true">
-          <svg viewBox="0 0 600 34" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <polyline
-              points="0,17 60,17 75,17 85,2 95,32 105,17 120,17 180,17 195,17 205,2 215,32 225,17 240,17 300,17 315,17 325,2 335,32 345,17 360,17 420,17 435,17 445,2 455,32 465,17 480,17 540,17 555,17 565,2 575,32 585,17 600,17"
-              fill="none"
-              stroke="#C8232D"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              opacity="0.55"
-            />
+        <div className="hero-ecg" aria-hidden="true">
+          <svg viewBox="0 0 1200 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            {(() => {
+              // One heartbeat every 240 units: flat baseline, P wave, QRS spike, T wave.
+              const beat = (x: number) =>
+                `${x},70 ${x + 60},70 ${x + 72},62 ${x + 84},70 ${x + 100},70 ${x + 108},80 ${x + 118},8 ${x + 128},108 ${x + 138},70 ${x + 160},70 ${x + 178},56 ${x + 196},70 ${x + 240},70`
+              const points = [0, 240, 480, 720, 960].map(beat).join(" ")
+              return (
+                <>
+                  <polyline className="ecg-base" points={points} fill="none" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                  <polyline className="ecg-live" points={points} pathLength={1000} fill="none" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                </>
+              )
+            })()}
           </svg>
         </div>
       </section>
@@ -376,19 +395,19 @@ export function CamvexSite({
 
           <div className="pillars-row reveal">
             <div className="pillar">
-              <span className="swatch" style={{ background: "#0EA37D" }} />
+              <span className="swatch" style={{ background: "#3FE0B0", color: "#3FE0B0" }} />
               <span>{t("pillar_tech")}</span>
             </div>
             <div className="pillar">
-              <span className="swatch" style={{ background: "var(--navy)" }} />
+              <span className="swatch" style={{ background: "#35C1E8", color: "#35C1E8" }} />
               <span>{t("pillar_innovation")}</span>
             </div>
             <div className="pillar">
-              <span className="swatch" style={{ background: "#D8A83B" }} />
+              <span className="swatch" style={{ background: "#F2C14E", color: "#F2C14E" }} />
               <span>{t("pillar_trust")}</span>
             </div>
             <div className="pillar">
-              <span className="swatch" style={{ background: "var(--red)" }} />
+              <span className="swatch" style={{ background: "#E5333E", color: "#E5333E" }} />
               <span>{t("pillar_results")}</span>
             </div>
           </div>
@@ -470,7 +489,15 @@ export function CamvexSite({
                 ),
               },
             ].map((s) => (
-              <div className="service-card reveal" key={s.code}>
+              <div
+                className="service-card reveal"
+                key={s.code}
+                onMouseMove={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect()
+                  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`)
+                  e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`)
+                }}
+              >
                 <span className="code">{s.code}</span>
                 <div className="icon-box">
                   <svg viewBox="0 0 24 24" fill="none" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -640,7 +667,11 @@ export function CamvexSite({
               { n: "06", t: t("why6_t"), p: t("why6_d") },
             ].map((item) => (
               <div className="porque-item" key={item.n}>
-                <span className="pnum">{item.n}</span>
+                <span className="pmark" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                </span>
                 <h4>{item.t}</h4>
                 <p>{item.p}</p>
               </div>
@@ -676,6 +707,9 @@ export function CamvexSite({
       {/* ================= TESTIMONIAL ================= */}
       <section className="testimonial">
         <div className="wrap reveal">
+          <svg className="quote-mark" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
+            <path d="M8 34c0-9 4-16 13-20l2 4c-5 3-7 6-7 10h6v12H8v-6zm20 0c0-9 4-16 13-20l2 4c-5 3-7 6-7 10h6v12H28v-6z" />
+          </svg>
           <h2>{t("testimonial_quote")}</h2>
           <div className="who">
             <div className="who-avatar">JC</div>
