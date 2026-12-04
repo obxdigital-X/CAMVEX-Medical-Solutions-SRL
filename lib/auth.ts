@@ -40,6 +40,15 @@ export const auth = betterAuth({
       : []),
     ...(process.env.NODE_ENV === "production"
       ? [
+          // Every public domain of the project, so logging in works from any of
+          // them (not only the auto-detected Vercel URL). Extra domains can be
+          // added with TRUSTED_ORIGINS="https://a.com,https://b.com".
+          "https://camvexmedicalsolutions.com",
+          "https://www.camvexmedicalsolutions.com",
+          "https://camvextester.vercel.app",
+          "https://camvexmedicalsolutions-obx-digital.vercel.app",
+          ...(process.env.TRUSTED_ORIGINS ? process.env.TRUSTED_ORIGINS.split(",").map((o) => o.trim()).filter(Boolean) : []),
+          ...(process.env.VERCEL_BRANCH_URL ? [`https://${process.env.VERCEL_BRANCH_URL}`] : []),
           ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
           ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
             ? [`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`]

@@ -1713,14 +1713,101 @@
   padding: 20px 22px;
 }
 .admin-content-group h3 {
-  margin: 0 0 16px;
-  font-size: 13px;
+  margin: 0;
+  font-size: 15px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--cyan);
-  padding-bottom: 10px;
+  color: var(--navy);
+}
+.admin-content-groups {
+  gap: 12px;
+}
+.admin-content-group {
+  padding: 0;
+  overflow: hidden;
+}
+.admin-content-group-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+.admin-content-group-head:hover:not(:disabled) {
+  background: var(--paper);
+}
+.admin-content-group-head:disabled {
+  cursor: default;
+}
+.admin-content-group-head:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: -2px;
+}
+.admin-content-group-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--slate-light);
+  white-space: nowrap;
+}
+.admin-content-group-meta em {
+  font-style: normal;
+  font-weight: 600;
+  color: #b7791f;
+  background: #fdf3e1;
+  padding: 2px 8px;
+  border-radius: 100px;
+}
+.admin-content-group-meta svg {
+  transition: transform 0.2s ease;
+}
+.admin-content-group.is-open .admin-content-group-meta svg {
+  transform: rotate(180deg);
+}
+.admin-content-group.is-open {
+  padding-bottom: 20px;
+}
+.admin-content-group.is-open .admin-content-group-head {
   border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+.admin-content-group > .admin-content-field {
+  padding: 0 22px;
+}
+.admin-content-field.is-changed .admin-content-field-top > span::after {
+  content: " · sin guardar";
+  color: #b7791f;
+  font-weight: 500;
+}
+.admin-content-field.is-changed input,
+.admin-content-field.is-changed textarea {
+  border-color: #e3b15a;
+}
+.admin-save-pending {
+  font-size: 13px;
+  font-weight: 600;
+  color: #b7791f;
+}
+.admin-content-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.admin-content-toolbar .admin-search {
+  flex: 1 1 320px;
+  margin-bottom: 0;
+}
+.admin-content-save {
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 .admin-content-field {
   margin-bottom: 16px;

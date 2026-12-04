@@ -37,6 +37,8 @@
 
 .camvex *{margin:0;padding:0;box-sizing:border-box;}
 html{scroll-behavior:smooth;}
+/* Dark page background behind the public site (visible on overscroll). */
+html:has(.camvex), body:has(.camvex){background:#04122A;}
 .camvex{
   font-family:var(--font-inter), sans-serif;
   background:var(--night);
@@ -483,11 +485,15 @@ html{scroll-behavior:smooth;}
   aspect-ratio:4/3;
   background:radial-gradient(circle at 50% 45%, #ffffff 0%, #EEF4FA 70%, #DCE7F2 100%);
   display:flex;align-items:center;justify-content:center;
-  padding:24px;
+  padding:14px;
   position:relative;
   margin:8px 8px 0;border-radius:14px;overflow:hidden;
 }
-.camvex .cat-media img{max-height:100%;width:auto;object-fit:contain;transition:transform .5s ease;}
+.camvex .cat-media img{
+  width:100%;height:100%;object-fit:contain;
+  mix-blend-mode:multiply; /* white photo backgrounds melt into the tray */
+  transition:transform .5s ease;
+}
 .camvex .cat-card:hover .cat-media img{transform:scale(1.05);}
 .camvex .cat-media .model-tag{
   position:absolute;top:12px;left:12px;z-index:1;
@@ -555,7 +561,7 @@ html{scroll-behavior:smooth;}
   display:grid;grid-template-columns:repeat(5,1fr);gap:18px;
 }
 .camvex .timeline::before{
-  content:"";position:absolute;top:27px;left:28px;right:28px;height:2px;
+  content:"";position:absolute;top:27px;left:28px;right:calc(20% - 32px);height:2px;
   background:linear-gradient(90deg, var(--cyan-light), var(--pulse));
   opacity:.35;
 }
@@ -570,7 +576,7 @@ html{scroll-behavior:smooth;}
   0%{left:28px;opacity:0;}
   8%{opacity:1;}
   92%{opacity:1;}
-  100%{left:calc(100% - 40px);opacity:0;}
+  100%{left:calc(80% + 22px);opacity:0;}
 }
 .camvex .t-step{position:relative;z-index:1;padding-right:8px;}
 .camvex .t-num{

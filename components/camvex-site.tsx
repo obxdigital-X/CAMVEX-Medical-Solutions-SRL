@@ -7,7 +7,25 @@ import { LanguageSelector } from "@/components/language-selector"
 import { makeT, isLang, contentDefault, type Lang, DEFAULT_LANG } from "@/lib/i18n"
 import { COUNTRIES, flagUrl } from "@/lib/countries"
 
-const WA = "https://wa.me/18298622291"
+// Builds a wa.me link from a phone typed in any format. Ten-digit Dominican
+// numbers (809/829/849) get the +1 country code automatically.
+function waLink(phone: string): string {
+  let digits = phone.replace(/\D/g, "")
+  if (digits.length === 10) digits = `1${digits}`
+  return `https://wa.me/${digits || "18298622291"}`
+}
+
+// Initials for the testimonial avatar ("Jonatan Camacho" -> "JC").
+function initials(name: string): string {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() ?? "")
+      .join("") || "C"
+  )
+}
 
 // Fallback institutions shown in the strategic-alliances ticker when the admin
 // hasn't configured any yet (the DB is normally seeded with these).
@@ -43,7 +61,13 @@ export function CamvexSite({
   partners?: { name: string; src: string }[]
 }) {
   const [lang, setLang] = useState<Lang>(DEFAULT_LANG)
-  const t = makeT(lang)
+  const tBase = makeT(lang)
+  // Every interface text can be overridden per language from the admin panel
+  // ("Textos del sitio"); otherwise the built-in translation is used.
+  const t = (key: string): string => {
+    const v = content[lang]?.[key]
+    return v != null && v !== "" ? v : tBase(key)
+  }
 
   // Admin-managed alliance logos, falling back to the built-in list.
   const partnerList = partners && partners.length > 0 ? partners : DEFAULT_PARTNERS
@@ -68,6 +92,16 @@ export function CamvexSite({
     if (es != null && es !== "") return es
     return fallback
   }
+  // Contact data and links are managed from the admin panel.
+  const waNumber = c("contact_whatsapp", "829-862-2291")
+  const WA = waLink(waNumber)
+  const phone = c("contact_phone", "849-869-2292")
+  const email = c("contact_email", "ventas@camvexrd.com")
+  const instagram = c("contact_instagram", "camvexmedicalsolutions").replace(/^@/, "").trim()
+  const instagramUrl = `https://instagram.com/${instagram}`
+  const testimonialName = c("testimonial_name", "Jonatan Camacho")
+  const heroImage = c("hero_image", "/assets/hero-doctor.png")
+
   const rootRef = useRef<HTMLDivElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [year, setYear] = useState<number>(2026)
@@ -311,7 +345,7 @@ export function CamvexSite({
             <span className="corner bl" aria-hidden="true" />
             <span className="corner br" aria-hidden="true" />
             <div className="frame">
-              <img src="/assets/hero-doctor.png" alt="Profesional médico representando soluciones CAMVEX" />
+              <img src={heroImage || "/assets/hero-doctor.png"} alt="Profesional médico representando soluciones CAMVEX" />
             </div>
             <div className="float-card float-1">
               <span className="readout-icon" aria-hidden="true">
@@ -712,9 +746,9 @@ export function CamvexSite({
           </svg>
           <h2>{t("testimonial_quote")}</h2>
           <div className="who">
-            <div className="who-avatar">JC</div>
+            <div className="who-avatar">{initials(testimonialName)}</div>
             <div className="who-text">
-              <b>Jonatan Camacho</b>
+              <b>{testimonialName}</b>
               <span>{t("testimonial_role")}</span>
             </div>
           </div>
@@ -743,22 +777,22 @@ export function CamvexSite({
                     </svg>
                   </span>
                   <div>
-                    <b>{c("contact_whatsapp", "829-862-2291")}</b>
+                    <b>{waNumber}</b>
                     <span>{t("contact_wa_label")}</span>
                   </div>
                 </a>
-                <a href={`tel:+1${c("contact_phone", "849-869-2292").replace(/[^0-9]/g, "")}`}>
+                <a href={`tel:+${phone.replace(/\D/g, "").length === 10 ? "1" : ""}${phone.replace(/\D/g, "")}`}>
                   <span className="c-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                       <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
                     </svg>
                   </span>
                   <div>
-                    <b>{c("contact_phone", "849-869-2292")}</b>
+                    <b>{phone}</b>
                     <span>{t("contact_phone_label")}</span>
                   </div>
                 </a>
-                <a href={`mailto:${c("contact_email", "ventas@camvexrd.com")}`}>
+                <a href={`mailto:${email}`}>
                   <span className="c-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                       <path d="M22 6l-10 7L2 6" />
@@ -766,7 +800,7 @@ export function CamvexSite({
                     </svg>
                   </span>
                   <div>
-                    <b>{c("contact_email", "ventas@camvexrd.com")}</b>
+                    <b>{email}</b>
                     <span>{t("contact_email_label")}</span>
                   </div>
                 </a>
@@ -778,7 +812,7 @@ export function CamvexSite({
                     </svg>
                   </span>
                   <div>
-                    <b>Santo Domingo</b>
+                    <b>{t("contact_location_city")}</b>
                     <span>{t("contact_location_country")}</span>
                   </div>
                 </div>
@@ -786,7 +820,7 @@ export function CamvexSite({
 
               <div className="social-row">
                 <a
-                  href="https://instagram.com/camvexmedicalsolutions"
+                  href={instagramUrl}
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Instagram"
@@ -802,7 +836,7 @@ export function CamvexSite({
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                   </svg>
                 </a>
-                <a href="mailto:ventas.camvex@gmail.com" aria-label="Correo">
+                <a href={`mailto:${email}`} aria-label={t("contact_email_label")}>
                   <svg viewBox="0 0 24 24" fill="none" strokeWidth={2}>
                     <path d="M22 6l-10 7L2 6" />
                     <rect x="2" y="4" width="20" height="16" rx="2" />
@@ -1006,15 +1040,15 @@ export function CamvexSite({
               <ul>
                 <li>
                   <a href={WA} target="_blank" rel="noreferrer">
-                    829-862-2291
+                    {waNumber}
                   </a>
                 </li>
                 <li>
-                  <a href="mailto:ventas@camvexrd.com">ventas@camvexrd.com</a>
+                  <a href={`mailto:${email}`}>{email}</a>
                 </li>
                 <li>
-                  <a href="https://instagram.com/camvexmedicalsolutions" target="_blank" rel="noreferrer">
-                    @camvexmedicalsolutions
+                  <a href={instagramUrl} target="_blank" rel="noreferrer">
+                    @{instagram}
                   </a>
                 </li>
               </ul>

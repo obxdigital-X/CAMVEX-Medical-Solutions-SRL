@@ -25,7 +25,7 @@ function classifySource(referrerHost: string, utmSource: string): string {
   if (match("linkedin") || host.includes("lnkd.in")) return "LinkedIn"
   if (match("youtube") || host.includes("youtu.be")) return "YouTube"
   if (match("tiktok")) return "TikTok"
-  if (match("twitter") || host === "t.co" || host.includes("x.com")) return "X (Twitter)"
+  if (match("twitter") || host === "t.co" || host === "x.com" || host.endsWith(".x.com")) return "X (Twitter)"
   if (match("telegram") || host.includes("t.me")) return "Telegram"
   if (utm) return utm.charAt(0).toUpperCase() + utm.slice(1)
   if (!host) return "Directo"
@@ -53,7 +53,10 @@ export async function POST(request: NextRequest) {
     const country =
       request.headers.get("x-vercel-ip-country") || request.headers.get("x-country") || ""
 
-    const referrerHost = hostFromReferrer(body.referrer || "")
+    // Navigation inside our own site is not a traffic source.
+    const ownHost = (request.headers.get("host") || "").replace(/^www\./, "").split(":")[0]
+    const rawRefHost = hostFromReferrer(body.referrer || "")
+    const referrerHost = rawRefHost && rawRefHost === ownHost ? "" : rawRefHost
     const source = classifySource(referrerHost, body.utmSource || "")
     const path = (body.path || "/").slice(0, 300)
 

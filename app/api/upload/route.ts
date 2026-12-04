@@ -21,8 +21,13 @@ const ONE_YEAR = 60 * 60 * 24 * 365
 // to authenticated admin/editor users so random visitors can't upload.
 export async function POST(request: NextRequest) {
   const me = await getAdminUser()
-  if (!me) {
+  if (!me || me.maintenance) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+  }
+  // Only people who manage content with images may upload.
+  const canUpload = me.isAdmin || me.permissions.some((p) => p === "catalog" || p === "sheets" || p === "quotes")
+  if (!canUpload) {
+    return NextResponse.json({ error: "No tienes permiso para subir imágenes." }, { status: 403 })
   }
 
   try {
@@ -31,6 +36,10 @@ export async function POST(request: NextRequest) {
 
     if (!file) {
       return NextResponse.json({ error: "No se recibió ningún archivo." }, { status: 400 })
+    }
+    // SVG can carry scripts, so only full admins may upload it (e.g. partner logos).
+    if (file.type === "image/svg+xml" && !me.isAdmin) {
+      return NextResponse.json({ error: "Solo un administrador puede subir imágenes SVG." }, { status: 403 })
     }
     if (!file.type.startsWith("image/")) {
       return NextResponse.json({ error: "El archivo debe ser una imagen." }, { status: 400 })

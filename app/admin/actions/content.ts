@@ -4,9 +4,9 @@ import { db } from "@/lib/db"
 import { siteContent } from "@/lib/db/schema"
 import { requireFullAdmin } from "@/lib/admin-auth"
 import { logActivity } from "@/lib/activity-log"
-import { withDefaults, type ContentMap } from "@/lib/site-content"
+import { withDefaults, CONTENT_FIELD_MAP, type ContentMap } from "@/lib/site-content"
 import { LANGS, DEFAULT_LANG, type Lang, isLang } from "@/lib/i18n"
-import { eq } from "drizzle-orm"
+import { eq, sql } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 
 export type { ContentMap }
@@ -45,29 +45,43 @@ export async function getContentForLang(lang: string): Promise<ContentMap> {
 export async function updateContent(
   lang: string,
   entries: ContentMap,
-): Promise<{ ok: boolean; error?: string }> {
+): Promise<{ ok: boolean; error?: string; saved?: number }> {
   const me = await requireFullAdmin()
   const l: Lang = isLang(lang) ? lang : DEFAULT_LANG
-  const keys = Object.keys(entries)
-  if (keys.length === 0) return { ok: true }
 
-  for (const key of keys) {
-    const value = entries[key] ?? ""
+  // Only known fields are accepted; settings shared by every language
+  // (phones, links, images) are always stored on the Spanish row.
+  const rows: { lang: Lang; key: string; value: string; updatedAt: Date }[] = []
+  for (const [key, raw] of Object.entries(entries)) {
+    const field = CONTENT_FIELD_MAP[key]
+    if (!field) continue
+    if (field.global && l !== DEFAULT_LANG) continue
+    const value = String(raw ?? "").slice(0, 5000)
+    rows.push({ lang: l, key, value, updatedAt: new Date() })
+  }
+  if (rows.length === 0) return { ok: true, saved: 0 }
+
+  try {
+    // One statement for every field instead of one round-trip per field.
     await db
       .insert(siteContent)
-      .values({ lang: l, key, value, updatedAt: new Date() })
+      .values(rows)
       .onConflictDoUpdate({
         target: [siteContent.lang, siteContent.key],
-        set: { value, updatedAt: new Date() },
+        set: { value: sql`excluded.value`, updatedAt: new Date() },
       })
+  } catch (err) {
+    console.log("[content] update error:", err instanceof Error ? err.message : err)
+    return { ok: false, error: "No se pudieron guardar los textos. Revisa la conexión e inténtalo de nuevo." }
   }
+
   await logActivity(
     me,
     "updated",
     "Textos del sitio",
-    `Actualizó ${keys.length} texto${keys.length === 1 ? "" : "s"} (${l.toUpperCase()})`,
+    `Guardó los textos del sitio (${l.toUpperCase()})`,
   )
   revalidatePath("/admin/dashboard")
   revalidatePath("/")
-  return { ok: true }
+  return { ok: true, saved: rows.length }
 }
