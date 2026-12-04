@@ -27,6 +27,7 @@
   --slate: #93A8C4;
   --slate-light: #6F86A6;
   --white: #ffffff;
+  --strong: #ffffff; /* headings and emphasized text */
   /* legacy names kept for inline styles in the markup */
   --paper: var(--night);
   --paper-2: var(--panel);
@@ -55,7 +56,7 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
 .camvex h1,.camvex h2,.camvex h3,.camvex h4{
   font-family:var(--font-space-grotesk), sans-serif;
   letter-spacing:-0.025em;
-  color:var(--white);
+  color:var(--strong);
   font-weight:600;
 }
 
@@ -109,6 +110,7 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
 .camvex .brand .brand-logo{
   display:block;height:38px;width:auto;flex:none;object-fit:contain;
 }
+.camvex .brand .brand-logo-light{display:none;}
 .camvex .navlinks{display:flex;align-items:center;gap:30px;}
 .camvex .navlinks a{
   font-size:14.5px;font-weight:500;color:var(--text);
@@ -119,7 +121,7 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
   content:"";position:absolute;left:0;bottom:-2px;height:2px;width:0;
   background:var(--pulse);transition:width .25s ease;
 }
-.camvex .navlinks a:hover{color:var(--white);}
+.camvex .navlinks a:hover{color:var(--strong);}
 .camvex .navlinks a:hover::after{width:100%;}
 .camvex .nav-cta{
   background:var(--white);color:var(--night);
@@ -131,16 +133,19 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
 }
 .camvex .nav-cta:hover{background:var(--cyan-light);}
 .camvex .nav-right{display:flex;align-items:center;gap:10px;}
-.camvex .nav-admin{
-  display:flex;align-items:center;gap:6px;
-  padding:9px 14px;border-radius:100px;
-  font-size:13px;font-weight:600;
+.camvex .nav-admin,
+.camvex .theme-toggle{
+  display:flex;align-items:center;justify-content:center;
+  width:38px;height:38px;flex:none;border-radius:50%;
+  background:transparent;cursor:pointer;
   color:var(--text);border:1px solid var(--line-strong);
   transition:background .2s ease, border-color .2s ease, color .2s ease;
-  white-space:nowrap;
 }
-.camvex .nav-admin svg{width:15px;height:15px;}
-.camvex .nav-admin:hover{background:var(--panel);border-color:var(--cyan-light);color:var(--white);}
+.camvex .nav-admin svg{width:16px;height:16px;}
+.camvex .theme-toggle svg{width:18px;height:18px;transition:transform .4s ease;}
+.camvex .theme-toggle:hover{background:var(--panel);border-color:var(--cyan-light);color:var(--strong);}
+.camvex .theme-toggle:hover svg{transform:rotate(25deg);}
+.camvex .nav-admin:hover{background:var(--panel);border-color:var(--cyan-light);color:var(--strong);}
 
 /* Language selector */
 .camvex .lang-select{position:relative;}
@@ -166,11 +171,11 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
   padding:9px 10px;border:none;background:none;border-radius:9px;
   cursor:pointer;font-size:14px;font-weight:500;color:var(--text);text-align:left;
 }
-.camvex .lang-option:hover{background:var(--panel-2);color:var(--white);}
-.camvex .lang-option.active{background:var(--panel-2);color:var(--white);font-weight:700;}
+.camvex .lang-option:hover{background:var(--panel-2);color:var(--strong);}
+.camvex .lang-option.active{background:var(--panel-2);color:var(--strong);font-weight:700;}
 
 .camvex .burger{display:none;background:none;border:none;cursor:pointer;padding:8px;}
-.camvex .burger span{display:block;width:24px;height:2px;background:var(--white);margin:5px 0;border-radius:2px;}
+.camvex .burger span{display:block;width:24px;height:2px;background:var(--strong);margin:5px 0;border-radius:2px;}
 
 /* ---------- Hero: the patient monitor ---------- */
 .camvex .hero{
@@ -260,7 +265,7 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
   box-shadow:0 0 0 0 rgba(229,51,62,0.5), 0 18px 40px -12px rgba(229,51,62,0.7);
 }
 .camvex .btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 0 6px rgba(229,51,62,0.16), 0 22px 44px -12px rgba(229,51,62,0.8);}
-.camvex .btn-ghost{background:rgba(255,255,255,0.04);color:var(--white);border:1px solid var(--line-strong);}
+.camvex .btn-ghost{background:rgba(255,255,255,0.04);color:var(--strong);border:1px solid var(--line-strong);}
 .camvex .btn-ghost:hover{transform:translateY(-2px);border-color:var(--cyan-light);background:rgba(53,193,232,0.08);}
 .camvex .btn svg{width:18px;height:18px;transition:transform .2s ease;}
 .camvex .btn:hover svg{transform:translateX(3px);}
@@ -389,7 +394,7 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
     var(--panel);
 }
 .camvex .mv-card h3{
-  font-size:28px;letter-spacing:-0.02em;margin-bottom:16px;color:var(--white);
+  font-size:28px;letter-spacing:-0.02em;margin-bottom:16px;color:var(--strong);
 }
 .camvex .mv-card p{font-size:17px;line-height:1.7;color:var(--text);}
 .camvex .mv-card .tag{
@@ -407,7 +412,7 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
   display:flex;align-items:center;gap:12px;
 }
 .camvex .pillar .swatch{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 12px currentColor;}
-.camvex .pillar span{font-weight:600;font-size:15px;color:var(--white);}
+.camvex .pillar span{font-weight:600;font-size:15px;color:var(--strong);}
 
 /* ---------- Servicios ---------- */
 .camvex .servicios{background:var(--night);}
@@ -464,7 +469,7 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
   border:1px solid var(--line-strong);
   transition:all .18s ease;
 }
-.camvex .cat-filter:hover{color:var(--white);border-color:var(--cyan-light);}
+.camvex .cat-filter:hover{color:var(--strong);border-color:var(--cyan-light);}
 .camvex .cat-filter.is-active{
   color:var(--night);background:var(--cyan-light);border-color:var(--cyan-light);
 }
@@ -513,7 +518,7 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
   padding:4px 9px;border-radius:6px;
 }
 .camvex .cat-link{
-  font-size:14px;font-weight:600;color:var(--white);
+  font-size:14px;font-weight:600;color:var(--strong);
   display:inline-flex;align-items:center;gap:8px;
   padding-top:16px;border-top:1px solid var(--line);
 }
@@ -532,12 +537,12 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
   background:transparent;border:1px solid var(--line-strong);
   transition:all .18s ease;
 }
-.camvex .cat-page-num:hover{color:var(--white);border-color:var(--cyan-light);}
+.camvex .cat-page-num:hover{color:var(--strong);border-color:var(--cyan-light);}
 .camvex .cat-page-num.is-active{color:var(--night);background:var(--cyan-light);border-color:var(--cyan-light);}
 .camvex .cat-page-btn{
   font-family:var(--font-inter),sans-serif;
   padding:0 18px;height:40px;border-radius:10px;cursor:pointer;
-  font-size:14px;font-weight:600;color:var(--white);
+  font-size:14px;font-weight:600;color:var(--strong);
   background:transparent;border:1px solid var(--line-strong);
   transition:all .18s ease;
 }
@@ -590,7 +595,7 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
   transition:background .25s ease, color .25s ease, box-shadow .25s ease;
 }
 .camvex .t-step:hover .t-num{background:var(--cyan-light);color:var(--night);box-shadow:0 0 30px rgba(53,193,232,0.5);}
-.camvex .t-step h4{color:var(--white);font-size:18px;margin-bottom:8px;}
+.camvex .t-step h4{color:var(--strong);font-size:18px;margin-bottom:8px;}
 .camvex .t-step p{color:var(--slate);font-size:14.5px;}
 
 /* ---------- Por qué elegirnos ---------- */
@@ -662,7 +667,7 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
   display:block;margin:0 auto 18px;width:56px;height:56px;color:var(--pulse);
 }
 .camvex .testimonial h2{
-  color:var(--white);font-size:clamp(1.6rem,3.2vw,2.5rem);
+  color:var(--strong);font-size:clamp(1.6rem,3.2vw,2.5rem);
   font-weight:500;line-height:1.3;letter-spacing:-0.02em;margin-bottom:36px;
 }
 .camvex .testimonial .who{display:flex;align-items:center;justify-content:center;gap:14px;}
@@ -673,7 +678,7 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
   font-family:var(--font-space-grotesk), sans-serif;font-weight:600;color:#fff;
 }
 .camvex .who-text{text-align:left;}
-.camvex .who-text b{display:block;font-size:16px;color:var(--white);}
+.camvex .who-text b{display:block;font-size:16px;color:var(--strong);}
 .camvex .who-text span{display:block;font-size:13.5px;color:var(--slate);}
 
 /* ---------- Contacto ---------- */
@@ -694,7 +699,7 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
   background:rgba(53,193,232,0.12);display:flex;align-items:center;justify-content:center;
 }
 .camvex .c-icon svg{width:19px;height:19px;stroke:var(--cyan-light);}
-.camvex .contact-list b{display:block;font-size:15px;color:var(--white);}
+.camvex .contact-list b{display:block;font-size:15px;color:var(--strong);}
 .camvex .contact-list span{font-size:13px;color:var(--slate);}
 
 .camvex .social-row{display:flex;gap:10px;}
@@ -705,7 +710,7 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
 }
 .camvex .social-row a:hover{background:var(--cyan-light);border-color:var(--cyan-light);}
 .camvex .social-row a:hover svg{stroke:var(--night);}
-.camvex .social-row svg{width:18px;height:18px;stroke:var(--white);transition:stroke .2s ease;}
+.camvex .social-row svg{width:18px;height:18px;stroke:var(--strong);transition:stroke .2s ease;}
 
 .camvex .contact-form{
   background:
@@ -724,11 +729,11 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
 .camvex .form-field input, .camvex .form-field select, .camvex .form-field textarea{
   border:1px solid var(--line-strong);border-radius:12px;
   padding:13px 14px;font-family:var(--font-inter), sans-serif;font-size:14.5px;
-  background:var(--night);color:var(--white);
+  background:var(--night);color:var(--strong);
   transition:border-color .2s ease, box-shadow .2s ease;
 }
 .camvex .form-field input::placeholder, .camvex .form-field textarea::placeholder{color:var(--slate-light);}
-.camvex .form-field select option{background:var(--night);color:var(--white);}
+.camvex .form-field select option{background:var(--night);color:var(--strong);}
 .camvex .form-field input:focus, .camvex .form-field select:focus, .camvex .form-field textarea:focus{
   border-color:var(--cyan-light);box-shadow:0 0 0 3px rgba(53,193,232,0.18);outline:none;
 }
@@ -740,12 +745,12 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
   border:1px solid var(--line-strong);border-radius:12px;background:var(--night);overflow:hidden;transition:border-color .2s ease, box-shadow .2s ease;}
 .camvex .phone-group .phone-input:focus-within{border-color:var(--cyan-light);box-shadow:0 0 0 3px rgba(53,193,232,0.18);}
 .camvex .phone-prefix{display:flex;align-items:center;padding:0 12px;background:var(--panel-2);
-  border-right:1px solid var(--line-strong);font-weight:600;color:var(--white);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  border-right:1px solid var(--line-strong);font-weight:600;color:var(--strong);font-variant-numeric:tabular-nums;white-space:nowrap;}
 .camvex .phone-input input[type="tel"]{flex:1 1 auto;min-width:0;border:none;border-radius:0;background:transparent;}
 .camvex .phone-input input[type="tel"]:focus{box-shadow:none;outline:none;}
 .camvex .phone-country-btn{
   display:flex;align-items:center;gap:8px;height:100%;
-  border:1px solid var(--line-strong);border-radius:12px;background:var(--night);color:var(--white);
+  border:1px solid var(--line-strong);border-radius:12px;background:var(--night);color:var(--strong);
   padding:12px 14px;font-family:var(--font-inter), sans-serif;font-size:14.5px;
   cursor:pointer;transition:border-color .2s ease, box-shadow .2s ease;white-space:nowrap;
 }
@@ -767,7 +772,7 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
 }
 .camvex .phone-search{
   margin:8px;border:1px solid var(--line-strong);border-radius:9px;padding:9px 11px;
-  font-family:var(--font-inter), sans-serif;font-size:14px;background:var(--night);color:var(--white);
+  font-family:var(--font-inter), sans-serif;font-size:14px;background:var(--night);color:var(--strong);
 }
 .camvex .phone-search::placeholder{color:var(--slate-light);}
 .camvex .phone-search:focus{border-color:var(--cyan-light);box-shadow:0 0 0 3px rgba(53,193,232,0.18);outline:none;}
@@ -777,8 +782,8 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
   border:none;background:none;cursor:pointer;color:var(--text);
   padding:9px 8px;border-radius:8px;font-family:var(--font-inter), sans-serif;font-size:14px;
 }
-.camvex .phone-option:hover{background:var(--panel-2);color:var(--white);}
-.camvex .phone-option.active{background:rgba(53,193,232,0.14);color:var(--white);}
+.camvex .phone-option:hover{background:var(--panel-2);color:var(--strong);}
+.camvex .phone-option.active{background:rgba(53,193,232,0.14);color:var(--strong);}
 .camvex .phone-option-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .camvex .phone-option-dial{color:var(--slate);font-variant-numeric:tabular-nums;}
 .camvex .phone-empty{padding:14px 10px;color:var(--slate);font-size:13.5px;text-align:center;}
@@ -806,7 +811,7 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
   -webkit-mask-size:contain;mask-size:contain;
 }
 .camvex .foot-brand p{font-size:14px;color:var(--slate);max-width:300px;}
-.camvex footer h5{color:var(--white);font-size:14px;font-weight:600;margin-bottom:18px;font-family:var(--font-space-grotesk), sans-serif;}
+.camvex footer h5{color:var(--strong);font-size:14px;font-weight:600;margin-bottom:18px;font-family:var(--font-space-grotesk), sans-serif;}
 .camvex footer ul li{margin-bottom:11px;}
 .camvex footer ul a{font-size:14.5px;color:var(--slate);transition:color .2s ease;}
 .camvex footer ul a:hover{color:var(--cyan-light);}
@@ -864,8 +869,6 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
 @media (max-width:980px){
   .camvex .navlinks{display:none;}
   .camvex .nav-right .nav-cta{display:none;}
-  .camvex .nav-admin span{display:none;}
-  .camvex .nav-admin{padding:9px 11px;}
   .camvex .burger{display:block;}
   .camvex .hero{min-height:auto;padding-top:120px;}
   .camvex .hero .wrap{grid-template-columns:1fr;gap:48px;}
@@ -908,3 +911,74 @@ html:has(.camvex), body:has(.camvex){background:#04122A;}
   .camvex .float-card .readout-icon{display:none;}
   .camvex .partner-logo{width:200px;height:100px;}
 }
+
+/* =================================================================
+   Light mode (sun/moon toggle in the header).
+   Same layout and signature elements, on a clinical white palette.
+   Set on <html data-theme="light"> before paint, so there is no flash.
+================================================================= */
+html[data-theme="light"]:has(.camvex), html[data-theme="light"] body:has(.camvex){background:#F2F6FA;}
+html[data-theme="light"] .camvex{
+  --night: #F2F6FA;
+  --night-2: #FFFFFF;
+  --panel: #FFFFFF;
+  --panel-2: #EAF0F6;
+  --line: rgba(2,38,90,0.10);
+  --line-strong: rgba(2,38,90,0.18);
+  --strong: #02265A;
+  --ink: #071026;
+  --text: #33465E;
+  --slate: #5B6B80;
+  --slate-light: #8B98A8;
+  --cyan-light: #0B84C4;
+  --mint: #0C8F6D;
+  --shadow: 0 24px 50px -24px rgba(2,38,90,0.22);
+}
+/* The footer stays dark in both modes. */
+html[data-theme="light"] .camvex footer{
+  --strong: #ffffff;
+  --text: #C4D3E6;
+  --slate: #93A8C4;
+  --slate-light: #6F86A6;
+  --line: rgba(120,180,230,0.14);
+  --cyan-light: #35C1E8;
+}
+html[data-theme="light"] .camvex header{background:rgba(255,255,255,0.78);}
+html[data-theme="light"] .camvex .brand .brand-logo-dark{display:none;}
+html[data-theme="light"] .camvex .brand .brand-logo-light{display:block;}
+html[data-theme="light"] .camvex .nav-cta{background:var(--navy);color:#fff;}
+html[data-theme="light"] .camvex .nav-cta:hover{background:var(--cyan);}
+html[data-theme="light"] .camvex .lang-menu{box-shadow:0 16px 36px rgba(2,38,90,.14);}
+html[data-theme="light"] .camvex .hero{
+  background:
+    radial-gradient(900px 600px at 78% 18%, rgba(11,132,196,0.16), transparent 60%),
+    radial-gradient(700px 520px at 0% 100%, rgba(200,35,45,0.08), transparent 60%),
+    linear-gradient(180deg, #F7FAFD 0%, #EDF3F9 100%);
+}
+html[data-theme="light"] .camvex .hero-grid{
+  background-image:
+    linear-gradient(rgba(2,38,90,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(2,38,90,0.06) 1px, transparent 1px),
+    linear-gradient(rgba(2,38,90,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(2,38,90,0.03) 1px, transparent 1px);
+}
+html[data-theme="light"] .camvex .hero h1 em{text-shadow:none;}
+html[data-theme="light"] .camvex .hero-eyebrow{background:#fff;box-shadow:0 6px 18px rgba(2,38,90,0.06);}
+html[data-theme="light"] .camvex .float-card{background:rgba(255,255,255,0.92);box-shadow:0 18px 36px -12px rgba(2,38,90,0.25);}
+html[data-theme="light"] .camvex .float-card b{text-shadow:none;}
+html[data-theme="light"] .camvex .hero-ecg .ecg-base{stroke:rgba(200,35,45,0.18);}
+html[data-theme="light"] .camvex .hero-art .frame{box-shadow:0 40px 80px -36px rgba(2,38,90,0.45);}
+html[data-theme="light"] .camvex .btn-ghost{background:#fff;}
+html[data-theme="light"] .camvex .service-card,
+html[data-theme="light"] .camvex .cat-card,
+html[data-theme="light"] .camvex .mv-card,
+html[data-theme="light"] .camvex .contact-list > a,
+html[data-theme="light"] .camvex .contact-list > div{box-shadow:0 10px 30px -18px rgba(2,38,90,0.18);}
+html[data-theme="light"] .camvex .cat-card:hover{box-shadow:0 30px 60px -30px rgba(11,132,196,0.35);}
+html[data-theme="light"] .camvex .nosotros-grid .mv-card{background-color:var(--night);}
+html[data-theme="light"] .camvex .mv-card.vision .tag{color:var(--red);}
+html[data-theme="light"] .camvex .cat-media .model-tag{background:var(--navy);color:#fff;}
+html[data-theme="light"] .camvex .partner-logo{border-color:var(--line);}
+html[data-theme="light"] .camvex .contact-form{box-shadow:0 30px 60px -30px rgba(2,38,90,0.25);}
+html[data-theme="light"] .camvex .phone-help.err{color:var(--red);}
+html[data-theme="light"] .camvex .burger span{background:var(--navy);}

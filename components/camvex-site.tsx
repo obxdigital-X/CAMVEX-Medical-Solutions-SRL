@@ -156,6 +156,24 @@ export function CamvexSite({
     }
   }, [])
 
+  // Light / dark mode. The choice is applied to <html data-theme> by an inline
+  // script in the layout before the page paints; here we only mirror and
+  // update it. Dark is the default.
+  const [theme, setTheme] = useState<"dark" | "light">("dark")
+  useEffect(() => {
+    setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark")
+  }, [])
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark"
+    setTheme(next)
+    document.documentElement.dataset.theme = next
+    try {
+      localStorage.setItem("camvex_theme", next)
+    } catch {
+      /* ignore */
+    }
+  }
+
   function changeLang(l: Lang) {
     setLang(l)
     try {
@@ -248,7 +266,8 @@ export function CamvexSite({
       <header>
         <nav className="nav">
           <a href="#inicio" className="brand" aria-label="CAMVEX Medical Solutions">
-            <img src="/assets/camvex-logo-white.png" alt="CAMVEX Medical Solutions" className="brand-logo" />
+            <img src="/assets/camvex-logo-white.png" alt="CAMVEX Medical Solutions" className="brand-logo brand-logo-dark" />
+            <img src="/assets/camvex-logo-transparent.png" alt="" aria-hidden="true" className="brand-logo brand-logo-light" />
           </a>
           <div className="navlinks">
             <a href="#nosotros">{t("nav_about")}</a>
@@ -262,12 +281,29 @@ export function CamvexSite({
               {t("nav_sales")}
             </a>
             <LanguageSelector lang={lang} onChange={changeLang} label={t("language_label")} />
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+              title={theme === "dark" ? "Modo claro" : "Modo oscuro"}
+            >
+              {theme === "dark" ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4.5" />
+                  <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />
+                </svg>
+              )}
+            </button>
             <a href="/admin" className="nav-admin" aria-label={t("nav_admin")} title={t("nav_admin")}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                 <rect x="3" y="11" width="18" height="11" rx="2" />
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
-              <span>{t("nav_admin")}</span>
             </a>
           </div>
           <button className="burger" aria-label="Abrir menú" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
