@@ -270,7 +270,7 @@ export function CamvexSite({
               <span>{t("nav_admin")}</span>
             </a>
           </div>
-          <button className="burger" aria-label={t("nav_sales")} onClick={() => setMenuOpen(true)}>
+          <button className="burger" aria-label="Abrir menú" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
             <span />
             <span />
             <span />
@@ -279,7 +279,7 @@ export function CamvexSite({
       </header>
 
       <div className={`mobile-menu${menuOpen ? " open" : ""}`}>
-        <button className="mobile-close" aria-label={t("nav_contact")} onClick={() => setMenuOpen(false)}>
+        <button className="mobile-close" aria-label="Cerrar menú" onClick={() => setMenuOpen(false)}>
           ×
         </button>
         {[
