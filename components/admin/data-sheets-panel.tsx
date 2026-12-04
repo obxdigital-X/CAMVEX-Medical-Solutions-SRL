@@ -220,7 +220,7 @@ export function DataSheetsPanel({ initialSheets }: { initialSheets: DataSheet[] 
         <div>
           <h2>Fichas técnicas</h2>
           <p>
-            Crea fichas técnicas de productos a partir de una plantilla base uniforme.Previsualiza y descarga en PDF o Word. Los cambios se guardan automáticamente al crear o editar.
+            Crea fichas técnicas de productos a partir de una plantilla base uniforme. Previsualiza y descarga en PDF o Word. Los cambios se guardan automáticamente al crear o editar.
           </p>
         </div>
         <button className="admin-btn admin-btn-primary" onClick={openCreate}>
@@ -389,7 +389,7 @@ export function DataSheetsPanel({ initialSheets }: { initialSheets: DataSheet[] 
                   <input
                     value={c}
                     maxLength={120}
-                    placeholder="Ej: Líquido incoloro, inodoro e insaboro."
+                    placeholder="Ej: Líquido incoloro, inodoro e insípido."
                     onChange={(e) => setList("characteristics", i, e.target.value)}
                   />
                   <button type="button" className="ficha-row-del" onClick={() => removeList("characteristics", i)} aria-label="Eliminar">

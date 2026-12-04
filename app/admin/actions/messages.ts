@@ -32,13 +32,18 @@ export async function saveMessage(input: {
   const name = (input.name || "").trim().slice(0, 200)
   const institution = (input.institution || "").trim().slice(0, 200)
   const interest = (input.interest || "").trim().slice(0, 200)
-  // No character limit on the message — the column is Postgres `text` (unlimited),
-  // so we store the full message the user typed without truncation.
-  const message = (input.message || "").trim()
+  // Generous limit (about 3 pages of text) so a real message is never cut,
+  // while blocking abuse of this public endpoint with huge payloads.
+  const message = (input.message || "").trim().slice(0, 10000)
   const phone = (input.phone || "").trim().slice(0, 40)
   // Require at least a name or a message so we don't store empty rows.
   if (!name && !message) return { ok: false }
-  await db.insert(contactMessage).values({ name, institution, interest, message, phone })
+  try {
+    await db.insert(contactMessage).values({ name, institution, interest, message, phone })
+  } catch (err) {
+    console.log("[messages] save error:", err instanceof Error ? err.message : err)
+    return { ok: false }
+  }
   revalidatePath("/admin/dashboard")
   return { ok: true }
 }

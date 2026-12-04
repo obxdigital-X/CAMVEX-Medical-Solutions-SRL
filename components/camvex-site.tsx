@@ -7,7 +7,25 @@ import { LanguageSelector } from "@/components/language-selector"
 import { makeT, isLang, contentDefault, type Lang, DEFAULT_LANG } from "@/lib/i18n"
 import { COUNTRIES, flagUrl } from "@/lib/countries"
 
-const WA = "https://wa.me/18298622291"
+// Builds a wa.me link from a phone typed in any format. Ten-digit Dominican
+// numbers (809/829/849) get the +1 country code automatically.
+function waLink(phone: string): string {
+  let digits = phone.replace(/\D/g, "")
+  if (digits.length === 10) digits = `1${digits}`
+  return `https://wa.me/${digits || "18298622291"}`
+}
+
+// Initials for the testimonial avatar ("Jonatan Camacho" -> "JC").
+function initials(name: string): string {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() ?? "")
+      .join("") || "C"
+  )
+}
 
 // Fallback institutions shown in the strategic-alliances ticker when the admin
 // hasn't configured any yet (the DB is normally seeded with these).
@@ -43,7 +61,13 @@ export function CamvexSite({
   partners?: { name: string; src: string }[]
 }) {
   const [lang, setLang] = useState<Lang>(DEFAULT_LANG)
-  const t = makeT(lang)
+  const tBase = makeT(lang)
+  // Every interface text can be overridden per language from the admin panel
+  // ("Textos del sitio"); otherwise the built-in translation is used.
+  const t = (key: string): string => {
+    const v = content[lang]?.[key]
+    return v != null && v !== "" ? v : tBase(key)
+  }
 
   // Admin-managed alliance logos, falling back to the built-in list.
   const partnerList = partners && partners.length > 0 ? partners : DEFAULT_PARTNERS
@@ -68,6 +92,16 @@ export function CamvexSite({
     if (es != null && es !== "") return es
     return fallback
   }
+  // Contact data and links are managed from the admin panel.
+  const waNumber = c("contact_whatsapp", "829-862-2291")
+  const WA = waLink(waNumber)
+  const phone = c("contact_phone", "849-869-2292")
+  const email = c("contact_email", "ventas@camvexrd.com")
+  const instagram = c("contact_instagram", "camvexmedicalsolutions").replace(/^@/, "").trim()
+  const instagramUrl = `https://instagram.com/${instagram}`
+  const testimonialName = c("testimonial_name", "Jonatan Camacho")
+  const heroImage = c("hero_image", "/assets/hero-doctor.png")
+
   const rootRef = useRef<HTMLDivElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [year, setYear] = useState<number>(2026)
@@ -121,6 +155,24 @@ export function CamvexSite({
       /* ignore */
     }
   }, [])
+
+  // Light / dark mode. The choice is applied to <html data-theme> by an inline
+  // script in the layout before the page paints; here we only mirror and
+  // update it. Dark is the default.
+  const [theme, setTheme] = useState<"dark" | "light">("dark")
+  useEffect(() => {
+    setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark")
+  }, [])
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark"
+    setTheme(next)
+    document.documentElement.dataset.theme = next
+    try {
+      localStorage.setItem("camvex_theme", next)
+    } catch {
+      /* ignore */
+    }
+  }
 
   function changeLang(l: Lang) {
     setLang(l)
@@ -214,7 +266,8 @@ export function CamvexSite({
       <header>
         <nav className="nav">
           <a href="#inicio" className="brand" aria-label="CAMVEX Medical Solutions">
-            <img src="/assets/camvex-logo-transparent.png" alt="CAMVEX Medical Solutions" className="brand-logo" />
+            <img src="/assets/camvex-logo-white.png" alt="CAMVEX Medical Solutions" className="brand-logo brand-logo-dark" />
+            <img src="/assets/camvex-logo-transparent.png" alt="" aria-hidden="true" className="brand-logo brand-logo-light" />
           </a>
           <div className="navlinks">
             <a href="#nosotros">{t("nav_about")}</a>
@@ -228,15 +281,32 @@ export function CamvexSite({
               {t("nav_sales")}
             </a>
             <LanguageSelector lang={lang} onChange={changeLang} label={t("language_label")} />
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+              title={theme === "dark" ? "Modo claro" : "Modo oscuro"}
+            >
+              {theme === "dark" ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4.5" />
+                  <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />
+                </svg>
+              )}
+            </button>
             <a href="/admin" className="nav-admin" aria-label={t("nav_admin")} title={t("nav_admin")}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                 <rect x="3" y="11" width="18" height="11" rx="2" />
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
-              <span>{t("nav_admin")}</span>
             </a>
           </div>
-          <button className="burger" aria-label={t("nav_sales")} onClick={() => setMenuOpen(true)}>
+          <button className="burger" aria-label="Abrir menú" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
             <span />
             <span />
             <span />
@@ -245,7 +315,7 @@ export function CamvexSite({
       </header>
 
       <div className={`mobile-menu${menuOpen ? " open" : ""}`}>
-        <button className="mobile-close" aria-label={t("nav_contact")} onClick={() => setMenuOpen(false)}>
+        <button className="mobile-close" aria-label="Cerrar menú" onClick={() => setMenuOpen(false)}>
           ×
         </button>
         {[
@@ -263,6 +333,7 @@ export function CamvexSite({
 
       {/* ================= HERO ================= */}
       <section className="hero" id="inicio">
+        <div className="hero-grid" aria-hidden="true" />
         <div className="wrap">
           <div className="hero-copy">
             <div className="hero-eyebrow">
@@ -290,31 +361,46 @@ export function CamvexSite({
             </div>
             <div className="hero-pillars">
               <div>
-                <span className="pillar-dot" style={{ background: "#0EA37D" }} /> {t("pillar_tech")}
+                <span className="pillar-dot" style={{ background: "#3FE0B0", color: "#3FE0B0" }} /> {t("pillar_tech")}
               </div>
               <div>
-                <span className="pillar-dot" style={{ background: "var(--navy)" }} /> {t("pillar_innovation")}
+                <span className="pillar-dot" style={{ background: "#35C1E8", color: "#35C1E8" }} /> {t("pillar_innovation")}
               </div>
               <div>
-                <span className="pillar-dot" style={{ background: "#D8A83B" }} /> {t("pillar_trust")}
+                <span className="pillar-dot" style={{ background: "#F2C14E", color: "#F2C14E" }} /> {t("pillar_trust")}
               </div>
               <div>
-                <span className="pillar-dot" style={{ background: "var(--red)" }} /> {t("pillar_results")}
+                <span className="pillar-dot" style={{ background: "#E5333E", color: "#E5333E" }} /> {t("pillar_results")}
               </div>
             </div>
           </div>
           <div className="hero-art">
             <div className="art-glow" />
+            <span className="corner tl" aria-hidden="true" />
+            <span className="corner tr" aria-hidden="true" />
+            <span className="corner bl" aria-hidden="true" />
+            <span className="corner br" aria-hidden="true" />
             <div className="frame">
-              <img src="/assets/hero-doctor.png" alt="Profesional médico representando soluciones CAMVEX" />
+              <img src={heroImage || "/assets/hero-doctor.png"} alt="Profesional médico representando soluciones CAMVEX" />
             </div>
             <div className="float-card float-1">
+              <span className="readout-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2 12h4l3-8 4 16 3-8h6" />
+                </svg>
+              </span>
               <div>
                 <b>+{equipment.length}</b>
                 {t("hero_float1")}
               </div>
             </div>
             <div className="float-card float-2">
+              <span className="readout-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+              </span>
               <div>
                 <b>{t("hero_float2_a")}</b>
                 {t("hero_float2_b")}
@@ -322,17 +408,20 @@ export function CamvexSite({
             </div>
           </div>
         </div>
-        <div className="pulse-rule" aria-hidden="true">
-          <svg viewBox="0 0 600 34" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <polyline
-              points="0,17 60,17 75,17 85,2 95,32 105,17 120,17 180,17 195,17 205,2 215,32 225,17 240,17 300,17 315,17 325,2 335,32 345,17 360,17 420,17 435,17 445,2 455,32 465,17 480,17 540,17 555,17 565,2 575,32 585,17 600,17"
-              fill="none"
-              stroke="#C8232D"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              opacity="0.55"
-            />
+        <div className="hero-ecg" aria-hidden="true">
+          <svg viewBox="0 0 1200 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            {(() => {
+              // One heartbeat every 240 units: flat baseline, P wave, QRS spike, T wave.
+              const beat = (x: number) =>
+                `${x},70 ${x + 60},70 ${x + 72},62 ${x + 84},70 ${x + 100},70 ${x + 108},80 ${x + 118},8 ${x + 128},108 ${x + 138},70 ${x + 160},70 ${x + 178},56 ${x + 196},70 ${x + 240},70`
+              const points = [0, 240, 480, 720, 960].map(beat).join(" ")
+              return (
+                <>
+                  <polyline className="ecg-base" points={points} fill="none" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                  <polyline className="ecg-live" points={points} pathLength={1000} fill="none" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                </>
+              )
+            })()}
           </svg>
         </div>
       </section>
@@ -376,19 +465,19 @@ export function CamvexSite({
 
           <div className="pillars-row reveal">
             <div className="pillar">
-              <span className="swatch" style={{ background: "#0EA37D" }} />
+              <span className="swatch" style={{ background: "#3FE0B0", color: "#3FE0B0" }} />
               <span>{t("pillar_tech")}</span>
             </div>
             <div className="pillar">
-              <span className="swatch" style={{ background: "var(--navy)" }} />
+              <span className="swatch" style={{ background: "#35C1E8", color: "#35C1E8" }} />
               <span>{t("pillar_innovation")}</span>
             </div>
             <div className="pillar">
-              <span className="swatch" style={{ background: "#D8A83B" }} />
+              <span className="swatch" style={{ background: "#F2C14E", color: "#F2C14E" }} />
               <span>{t("pillar_trust")}</span>
             </div>
             <div className="pillar">
-              <span className="swatch" style={{ background: "var(--red)" }} />
+              <span className="swatch" style={{ background: "#E5333E", color: "#E5333E" }} />
               <span>{t("pillar_results")}</span>
             </div>
           </div>
@@ -470,7 +559,15 @@ export function CamvexSite({
                 ),
               },
             ].map((s) => (
-              <div className="service-card reveal" key={s.code}>
+              <div
+                className="service-card reveal"
+                key={s.code}
+                onMouseMove={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect()
+                  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`)
+                  e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`)
+                }}
+              >
                 <span className="code">{s.code}</span>
                 <div className="icon-box">
                   <svg viewBox="0 0 24 24" fill="none" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -640,7 +737,11 @@ export function CamvexSite({
               { n: "06", t: t("why6_t"), p: t("why6_d") },
             ].map((item) => (
               <div className="porque-item" key={item.n}>
-                <span className="pnum">{item.n}</span>
+                <span className="pmark" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                </span>
                 <h4>{item.t}</h4>
                 <p>{item.p}</p>
               </div>
@@ -676,11 +777,14 @@ export function CamvexSite({
       {/* ================= TESTIMONIAL ================= */}
       <section className="testimonial">
         <div className="wrap reveal">
+          <svg className="quote-mark" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
+            <path d="M8 34c0-9 4-16 13-20l2 4c-5 3-7 6-7 10h6v12H8v-6zm20 0c0-9 4-16 13-20l2 4c-5 3-7 6-7 10h6v12H28v-6z" />
+          </svg>
           <h2>{t("testimonial_quote")}</h2>
           <div className="who">
-            <div className="who-avatar">JC</div>
+            <div className="who-avatar">{initials(testimonialName)}</div>
             <div className="who-text">
-              <b>Jonatan Camacho</b>
+              <b>{testimonialName}</b>
               <span>{t("testimonial_role")}</span>
             </div>
           </div>
@@ -709,22 +813,22 @@ export function CamvexSite({
                     </svg>
                   </span>
                   <div>
-                    <b>{c("contact_whatsapp", "829-862-2291")}</b>
+                    <b>{waNumber}</b>
                     <span>{t("contact_wa_label")}</span>
                   </div>
                 </a>
-                <a href={`tel:+1${c("contact_phone", "849-869-2292").replace(/[^0-9]/g, "")}`}>
+                <a href={`tel:+${phone.replace(/\D/g, "").length === 10 ? "1" : ""}${phone.replace(/\D/g, "")}`}>
                   <span className="c-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                       <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
                     </svg>
                   </span>
                   <div>
-                    <b>{c("contact_phone", "849-869-2292")}</b>
+                    <b>{phone}</b>
                     <span>{t("contact_phone_label")}</span>
                   </div>
                 </a>
-                <a href={`mailto:${c("contact_email", "ventas@camvexrd.com")}`}>
+                <a href={`mailto:${email}`}>
                   <span className="c-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                       <path d="M22 6l-10 7L2 6" />
@@ -732,7 +836,7 @@ export function CamvexSite({
                     </svg>
                   </span>
                   <div>
-                    <b>{c("contact_email", "ventas@camvexrd.com")}</b>
+                    <b>{email}</b>
                     <span>{t("contact_email_label")}</span>
                   </div>
                 </a>
@@ -744,7 +848,7 @@ export function CamvexSite({
                     </svg>
                   </span>
                   <div>
-                    <b>Santo Domingo</b>
+                    <b>{t("contact_location_city")}</b>
                     <span>{t("contact_location_country")}</span>
                   </div>
                 </div>
@@ -752,7 +856,7 @@ export function CamvexSite({
 
               <div className="social-row">
                 <a
-                  href="https://instagram.com/camvexmedicalsolutions"
+                  href={instagramUrl}
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Instagram"
@@ -768,7 +872,7 @@ export function CamvexSite({
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                   </svg>
                 </a>
-                <a href="mailto:ventas.camvex@gmail.com" aria-label="Correo">
+                <a href={`mailto:${email}`} aria-label={t("contact_email_label")}>
                   <svg viewBox="0 0 24 24" fill="none" strokeWidth={2}>
                     <path d="M22 6l-10 7L2 6" />
                     <rect x="2" y="4" width="20" height="16" rx="2" />
@@ -972,15 +1076,15 @@ export function CamvexSite({
               <ul>
                 <li>
                   <a href={WA} target="_blank" rel="noreferrer">
-                    829-862-2291
+                    {waNumber}
                   </a>
                 </li>
                 <li>
-                  <a href="mailto:ventas@camvexrd.com">ventas@camvexrd.com</a>
+                  <a href={`mailto:${email}`}>{email}</a>
                 </li>
                 <li>
-                  <a href="https://instagram.com/camvexmedicalsolutions" target="_blank" rel="noreferrer">
-                    @camvexmedicalsolutions
+                  <a href={instagramUrl} target="_blank" rel="noreferrer">
+                    @{instagram}
                   </a>
                 </li>
               </ul>
